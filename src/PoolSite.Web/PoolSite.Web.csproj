@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <ItemGroup>
+        <PackageReference Include="Humanizer.Core" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\PoolSite.Core\PoolSite.Core.csproj" />
+        <ProjectReference Include="..\PoolSite.Data\PoolSite.Data.csproj" />
+    </ItemGroup>
+</Project>

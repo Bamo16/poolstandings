@@ -1,0 +1,9 @@
+# The development database: docker compose up -d
+services:
+    db:
+        image: postgres:18-alpine
+        ports:
+            - "54329:5432"
+        environment:
+            POSTGRES_DB: poolsite
+            POSTGRES_PASSWORD: postgres

@@ -1,0 +1,13 @@
+<Solution>
+    <Folder Name="/src/">
+        <Project Path="src/PoolSite.Cli/PoolSite.Cli.csproj" />
+        <Project Path="src/PoolSite.Core/PoolSite.Core.csproj" />
+        <Project Path="src/PoolSite.Data/PoolSite.Data.csproj" />
+        <Project Path="src/PoolSite.Web/PoolSite.Web.csproj" />
+    </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/PoolSite.Cli.Tests/PoolSite.Cli.Tests.csproj" />
+        <Project Path="tests/PoolSite.Core.Tests/PoolSite.Core.Tests.csproj" />
+        <Project Path="tests/PoolSite.Web.Tests/PoolSite.Web.Tests.csproj" />
+    </Folder>
+</Solution>

@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.git/
+.vs/
+docs/
+tests/
+CLAUDE.local.md
+private-words.txt
+.env*
+**/*.xlsx

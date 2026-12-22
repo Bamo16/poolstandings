@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <AssemblyName>poolsite</AssemblyName>
+        <!-- The live database's connection string lives in user-secrets, outside this repo. -->
+        <UserSecretsId>poolstandings-cli</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="ClosedXML" />
+        <PackageReference Include="Humanizer.Core" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Console" />
+        <PackageReference Include="Spectre.Console.Cli" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="PoolSite.Cli.Tests" />
+        <ProjectReference Include="..\PoolSite.Core\PoolSite.Core.csproj" />
+        <ProjectReference Include="..\PoolSite.Data\PoolSite.Data.csproj" />
+    </ItemGroup>
+</Project>
