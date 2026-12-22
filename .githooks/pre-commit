@@ -1,0 +1,33 @@
+#!/bin/sh
+# Keeps real people and secrets out of this public repo (docs/adr/0007).
+# Checks everything in the index, not only what changed. Turn it on in a new clone with:
+#   git config core.hooksPath .githooks
+
+words=$(mktemp) || exit 1
+trap 'rm -f "$words"' EXIT
+sh .githooks/check-private-words "$words" || exit 1
+
+failed=0
+
+files=$(git ls-files | grep -iE '\.(xlsx|xlsm|xlsb|xls|ods|pdf|eml|msg)$|(^|/)\.env($|\.)|\.env$')
+if [ -n "$files" ]; then
+    echo "Refused: spreadsheets, documents and .env files never go in this repo:" >&2
+    echo "$files" >&2
+    failed=1
+fi
+
+names=$(git ls-files | grep -iwF -f "$words")
+if [ -n "$names" ]; then
+    echo "Refused: a file name holds a private word:" >&2
+    echo "$names" >&2
+    failed=1
+fi
+
+found=$(git grep --cached -n -I -i -w -F -f "$words")
+if [ -n "$found" ]; then
+    echo "Refused: private words in:" >&2
+    echo "$found" >&2
+    failed=1
+fi
+
+exit $failed

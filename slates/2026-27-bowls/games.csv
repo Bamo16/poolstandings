@@ -1,0 +1,36 @@
+game,round,name,points,side_a,side_b,espn_event
+1,bowl,Gasparilla Bowl,10,alabama,cincinnati,401874406
+2,bowl,Independence Bowl,10,washington,arizona-state,401874411
+3,bowl,New Orleans Bowl,10,louisiana,jacksonville-state,401874412
+4,bowl,Armed Forces Bowl,11,air-force,utsa,401874413
+5,bowl,Poinsettia Bowl,12,oregon-state,stanford,401915245
+6,bowl,Hawaii Bowl,13,unlv,san-diego-state,401874416
+7,bowl,Pinstripe Bowl,14,virginia,northwestern,401874417
+8,bowl,Fenway Bowl,15,james-madison,pittsburgh,401874418
+9,bowl,Duke's Mayo Bowl,16,north-carolina,illinois,401874419
+10,bowl,Cactus Bowl,17,ucf,minnesota,401874422
+11,bowl,Military Bowl,18,virginia-tech,army,401874423
+12,bowl,Holiday Bowl,19,arizona,duke,401915453
+13,bowl,Birmingham Bowl,20,south-carolina,east-carolina,401874424
+14,bowl,Pop-Tarts Bowl,21,oklahoma-state,clemson,401874425
+15,bowl,Alamo Bowl,22,oregon,houston,401874426
+16,bowl,Gator Bowl,23,auburn,louisville,401874427
+17,bowl,Music City Bowl,24,kentucky,penn-state,401874428
+18,bowl,ReliaQuest Bowl,25,florida,nebraska,401874429
+19,bowl,Sun Bowl,26,ucla,smu,401874396
+20,bowl,Las Vegas Bowl,27,usc,ole-miss,401874430
+21,bowl,Texas Bowl,28,missouri,baylor,401874431
+22,bowl,Citrus Bowl,29,oklahoma,wisconsin,401874432
+23,bowl,First Responder Bowl,30,louisiana-tech,memphis,401874433
+24,bowl,Liberty Bowl,30,lsu,iowa-state,401874395
+25,round-1,Playoff round 1,35,indiana,byu,401874295
+26,round-1,Playoff round 1,35,tennessee,iowa,401874296
+27,round-1,Playoff round 1,35,texas,boise-state,401874297
+28,round-1,Playoff round 1,35,miami-fl,texas-tech,401874298
+29,quarter-final,Fiesta Bowl,45,utah,winner:28,401874299
+30,quarter-final,Cotton Bowl,45,notre-dame,winner:26,401874320
+31,quarter-final,Peach Bowl,45,georgia,winner:25,401874342
+32,quarter-final,Rose Bowl,45,wake-forest,winner:27,401874321
+33,semi-final,Orange Bowl,65,winner:31,winner:32,401874300
+34,semi-final,Sugar Bowl,65,winner:30,winner:29,401874301
+35,final,National Championship,80,winner:33,winner:34,401874322

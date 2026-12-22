@@ -1,0 +1,16 @@
+# Real people and secrets: never in this public repo (docs/adr/0007).
+CLAUDE.local.md
+private-words.txt
+.env
+.env.*
+*.xlsx
+*.xlsm
+*.xls
+*.eml
+
+# Build output
+bin/
+obj/
+out/
+.vs/
+*.user

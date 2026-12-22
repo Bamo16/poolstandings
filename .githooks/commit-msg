@@ -1,0 +1,11 @@
+#!/bin/sh
+# A commit message is as public as the code.
+
+words=$(mktemp) || exit 1
+trap 'rm -f "$words"' EXIT
+sh .githooks/check-private-words "$words" || exit 1
+
+if grep -n -i -w -F -f "$words" "$1" >&2; then
+    echo "Refused: a private word in the commit message." >&2
+    exit 1
+fi

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Shared by pre-commit and commit-msg: leaves the private words, one per line, in the file named by $1.
+# Refuses when the git-ignored list is missing or empty, because then nothing could be checked.
+
+list=private-words.txt
+
+if [ ! -f "$list" ]; then
+    echo "Refused: $list is missing, so private words cannot be checked (docs/adr/0007)." >&2
+    exit 1
+fi
+
+# A blank line would match everything, and a CR would match nothing.
+tr -d '\r' < "$list" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' > "$1"
+
+if [ ! -s "$1" ]; then
+    echo "Refused: $list is empty, so private words cannot be checked (docs/adr/0007)." >&2
+    exit 1
+fi
