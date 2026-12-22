@@ -27,7 +27,7 @@ internal sealed class LoadSlateCommand : DatabaseCommand<LoadSlateSettings>
     )
     {
         var slate = SlateFile.Read(settings.Directory, settings.Name).Slate;
-        await new SlateWriter(db).SaveAsync(slate, ct);
+        await new SlateStore(db).SaveAsync(slate, ct);
         AnsiConsole.MarkupLineInterpolated(
             $"Loaded {slate.Slug}: {"game".ToQuantity(slate.Games.Count)}, {"team".ToQuantity(slate.Teams.Count)}"
         );

@@ -10,9 +10,10 @@ Not in phase 1: logins, corrections, taking entries, notifications, what could s
 One .NET 11 solution, named `poolstandings` like the GitHub repo and the Vercel project:
 
 - `PoolSite.Core`: slate, scoring, tiebreakers, places. No database or web code.
+- `PoolSite.Data`: the database, shared by the site and the CLI.
 - `PoolSite.Web`: Blazor pages rendered on the server, with no interactive mode and one small script.
-- `PoolSite.Cli`: loads a slate, imports entries, creates the demo pool. Run locally.
-- Tests for each. EF Core with Npgsql; Neon in production, Postgres in Docker for development.
+- `PoolSite.Cli`: loads a slate and imports entries, the demo's included. Run locally.
+- Tests for Core, Web (with the database) and Cli. EF Core with Npgsql; Neon in production, Postgres in Docker for development.
 
 ## Data
 
@@ -23,7 +24,7 @@ One .NET 11 solution, named `poolstandings` like the GitHub repo and the Vercel 
 | `pool_game` | pool, game number, points |
 | `entry` | pool, display name (first name; add an initial if two match), slug |
 | `pick` | entry, game number, team |
-| `slate` | slug, name |
+| `slate` | slug, name, when ESPN last answered |
 | `game` | slate, number, round, name, two sides (a team, or the winner of an earlier game), ESPN event id, kickoff |
 | `team` | slate, id, name, short name, ESPN team id, seed |
 | `result` | slate, game number, winner (empty if cancelled), both scores, time stored |
@@ -75,7 +76,7 @@ Designed for phones first. `/family` is the group's current pool; every pool als
 ## Build order
 
 1. **Safety, before the first commit.** A pre-commit hook in `.githooks/` that refuses spreadsheets,
-   `.env` files and whole words listed in the git-ignored `private-words.txt`, and refuses to run if
+   PDFs, saved emails, `.env` files and whole words listed in the git-ignored `private-words.txt`, and refuses to run if
    that list is missing. Prove it refuses each. Then `git init`, commit, and create the public repo.
 2. **Prove the hosting.** Deploy a page that reads one row from Neon. Measure the first load after ten
    idle minutes and the CPU time per page. If the cold load is over 5 seconds or the deploy won't work,

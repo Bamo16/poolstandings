@@ -1,0 +1,14 @@
+@page "/{Group}/{Pool}/games"
+@inherits PoolPage
+
+@if (View is not null)
+{
+    var cards = GameCard.CreateAll(View);
+    <PageTitle>Games · @View.Pool.Name</PageTitle>
+    <PoolShell View="View" Tab="PoolShell.PoolTab.Games">
+        <h1>Games</h1>
+        <Section Title="Live" Cards="cards.Where(card => card.Stage == GameStage.Live)" />
+        <Section Title="Upcoming" Cards="cards.Where(card => card.Stage == GameStage.Upcoming).OrderBy(card => card.Game.Kickoff ?? DateTimeOffset.MaxValue)" />
+        <Section Title="Finished" Cards="cards.Where(card => card.Stage == GameStage.Finished).OrderByDescending(card => card.Game.Kickoff)" />
+    </PoolShell>
+}

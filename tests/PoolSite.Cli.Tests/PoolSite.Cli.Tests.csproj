@@ -5,12 +5,20 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Testcontainers.PostgreSql" />
         <PackageReference Include="xunit.v3" />
     </ItemGroup>
 
     <ItemGroup>
         <Using Include="Xunit" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content
+            Include="..\..\slates\**"
+            LinkBase="slates"
+            CopyToOutputDirectory="PreserveNewest"
+        />
+        <Content Include="..\..\demo\**" LinkBase="demo" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>

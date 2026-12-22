@@ -1,0 +1,67 @@
+@if (Cards.Any())
+{
+    <h2>@Title</h2>
+    @foreach (var card in Cards)
+    {
+        <details class="game @card.Stage.ToString().ToLowerInvariant()" id="game-@card.Game.Number">
+            <summary>
+                <span class="when">
+                    @if (card.Live is { Detail: var detail })
+                    {
+                        <strong class="detail">@detail</strong>
+                    }
+                    else if (card.Result is { IsCancelled: true })
+                    {
+                        <strong class="detail">Cancelled</strong>
+                    }
+                    else if (card.Game.Kickoff is { } kickoff)
+                    {
+                        <Moment At="kickoff" />
+                    }
+                    <span>@card.Game.Name · @card.Points points</span>
+                </span>
+                @foreach (var side in (GameSide[])[card.SideA, card.SideB])
+                {
+                    <span class="side @(side.IsWinner ? "winner" : null)">
+                        <span class="team">@side.Name</span>
+                        @if (side.Team is not null)
+                        {
+                            <span class="count">@side.PickedBy.Count picked</span>
+                        }
+                        @if (side.Score is { } score)
+                        {
+                            <span class="score">@score</span>
+                        }
+                    </span>
+                }
+                <span class="more">Who picked whom</span>
+            </summary>
+            <div class="pickers">
+                @foreach (var side in (GameSide[])[card.SideA, card.SideB])
+                {
+                    if (side.Team is { } team)
+                    {
+                        <Pickers Title="@team.Name" Entries="side.PickedBy" />
+                    }
+                }
+                @foreach (var other in card.OtherPicks)
+                {
+                    <Pickers Title="@other.Team.Name" Entries="other.PickedBy" Note="@Note(card, other)" />
+                }
+            </div>
+        </details>
+    }
+}
+
+@code {
+    [Parameter]
+    public required string Title { get; set; }
+
+    [Parameter]
+    public required IEnumerable<GameCard> Cards { get; set; }
+
+    private static string? Note(GameCard card, TeamPicks other) =>
+        other.State == PickState.Open ? null
+        : card.Stage == GameStage.Upcoming ? "already out"
+        : "didn't get here";
+}

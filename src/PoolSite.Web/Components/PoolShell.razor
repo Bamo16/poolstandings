@@ -1,0 +1,55 @@
+@inject TimeProvider Clock
+
+<header class="top" data-pool="@View.Path">
+    <div class="wrap">
+        <p class="group">@View.Stored.GroupName</p>
+        <p class="pool">@View.Pool.Name</p>
+        <nav>
+            <a href="@View.Path" aria-current="@(Tab == PoolTab.Standings ? "page" : null)">Standings</a>
+            <a href="@($"{View.Path}/games")" aria-current="@(Tab == PoolTab.Games ? "page" : null)">Games</a>
+        </nav>
+    </div>
+</header>
+<main class="wrap" data-rendered="@Clock.GetUtcNow().ToString("O")">
+    @ChildContent
+    <footer>
+        @if (View.Current.FetchedAt is { } fetchedAt)
+        {
+            <p>Results from ESPN, last updated <Moment At="fetchedAt" />.</p>
+        }
+        else
+        {
+            <p>No results from ESPN yet.</p>
+        }
+    </footer>
+</main>
+
+@code {
+    private const string DemoGroup = "demo";
+
+    [Parameter]
+    public required PoolView View { get; set; }
+
+    [Parameter]
+    public PoolTab? Tab { get; set; }
+
+    [Parameter]
+    public required RenderFragment ChildContent { get; set; }
+
+    [CascadingParameter]
+    public required HttpContext Http { get; set; }
+
+    public enum PoolTab
+    {
+        Standings,
+        Games,
+    }
+
+    protected override void OnInitialized()
+    {
+        // Served from the CDN, stale while it refreshes, so a cold start is rarely seen (ADR 0002).
+        Http.Response.Headers.CacheControl = "public, s-maxage=30, stale-while-revalidate=86400";
+        if (View.Stored.GroupSlug != DemoGroup)
+            Http.Response.Headers["X-Robots-Tag"] = "noindex";
+    }
+}

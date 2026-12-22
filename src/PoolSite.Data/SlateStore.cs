@@ -3,8 +3,87 @@ using PoolSite.Core.Slates;
 
 namespace PoolSite.Data;
 
-public sealed class SlateWriter(PoolDb db)
+/// <summary>Reads and writes slates and their results.</summary>
+public sealed class SlateStore(PoolDb db)
 {
+    public async Task<StoredSlate> LoadAsync(string slug, CancellationToken ct)
+    {
+        var row = await db
+            .Slates.AsNoTracking()
+            .Include(slate => slate.Teams)
+            .Include(slate => slate.Games)
+            .Include(slate => slate.Results)
+            .AsSplitQuery()
+            .SingleAsync(slate => slate.Slug == slug, ct);
+
+        return new(
+            new(
+                row.Slug,
+                row.Name,
+                row.Teams.Select(team => new Team(
+                    team.Id,
+                    team.Name,
+                    team.ShortName,
+                    team.EspnTeamId,
+                    team.Seed
+                )),
+                row.Games.Select(game => new Game(
+                    game.Number,
+                    Enum.Parse<Round>(game.Round),
+                    game.Name,
+                    Side.Parse(game.SideA),
+                    Side.Parse(game.SideB),
+                    game.EspnEventId,
+                    game.Kickoff
+                ))
+            ),
+            [
+                .. row.Results.Select(result => new GameResult(
+                    result.GameNumber,
+                    result.WinnerId,
+                    result.ScoreA,
+                    result.ScoreB
+                )),
+            ],
+            row.FetchedAt
+        );
+    }
+
+    /// <summary>Records what ESPN said: kickoffs may change, but a stored result never does (ADR 0004).</summary>
+    public async Task SaveFetchAsync(
+        string slug,
+        IReadOnlyCollection<GameResult> results,
+        IReadOnlyDictionary<int, DateTimeOffset> kickoffs,
+        DateTimeOffset fetchedAt,
+        CancellationToken ct
+    )
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        foreach (var (number, winnerId, scoreA, scoreB) in results)
+        {
+            await db.Database.ExecuteSqlAsync(
+                $"""
+                insert into result (slate_slug, game_number, winner_id, score_a, score_b, stored_at)
+                values ({slug}, {number}, {winnerId}, {scoreA}, {scoreB}, {fetchedAt})
+                on conflict do nothing
+                """,
+                ct
+            );
+        }
+
+        foreach (var (number, kickoff) in kickoffs)
+        {
+            await db
+                .Games.Where(game => game.SlateSlug == slug && game.Number == number)
+                .ExecuteUpdateAsync(set => set.SetProperty(game => game.Kickoff, kickoff), ct);
+        }
+
+        await db
+            .Slates.Where(slate => slate.Slug == slug)
+            .ExecuteUpdateAsync(set => set.SetProperty(slate => slate.FetchedAt, fetchedAt), ct);
+        await transaction.CommitAsync(ct);
+    }
+
     /// <summary>Adds a slate, or brings its teams and games up to date; kickoffs and results stay.</summary>
     public async Task SaveAsync(Slate slate, CancellationToken ct)
     {

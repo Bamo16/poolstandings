@@ -1,0 +1,91 @@
+@page "/{Group}/{Pool}/entries/{Entry}"
+@inherits PoolPage
+
+@if (View is not null && _standing is not null)
+{
+    <PageTitle>@_standing.Entry.Name · @View.Pool.Name</PageTitle>
+    <PoolShell View="View">
+        <div class="entry-head" data-entry="@_standing.Entry.Slug">
+            <h1>@_standing.Entry.Name</h1>
+            <button type="button" class="me-button" data-me="@_standing.Entry.Slug" aria-pressed="false" hidden>This is me</button>
+        </div>
+        <dl class="summary">
+            <div><dt>Place</dt><dd>@_standing.Place.Ordinalize()</dd></div>
+            <div><dt>Points</dt><dd>@_standing.Points</dd></div>
+            <div><dt>Behind</dt><dd>@(_standing.Behind == 0 ? "–" : _standing.Behind)</dd></div>
+            <div><dt>Right–wrong</dt><dd>@_standing.Right–@_standing.Wrong</dd></div>
+        </dl>
+        @foreach (var round in View.Slate.Games.GroupBy(game => game.Round))
+        {
+            <h2>@Heading(round.Key)</h2>
+            <ul class="picks">
+                @foreach (var game in round)
+                {
+                    var teamId = _standing.Entry.Picks[game.Number];
+                    var state = View.Progress.State(game.Number, teamId);
+                    var points = View.Pool.Points[game.Number];
+                    <li class="@Look(state)">
+                        <span class="mark" aria-hidden="true">@Mark(state)</span>
+                        <span class="pick">
+                            <strong>@View.Slate.Team(teamId).Name</strong>
+                            <small>@game.Name · @Status(game, state)</small>
+                        </span>
+                        <span class="points">@(state == PickState.Right ? $"+{points}" : points)</span>
+                    </li>
+                }
+            </ul>
+        }
+    </PoolShell>
+}
+
+@code {
+    private Standing? _standing;
+
+    [Parameter]
+    public required string Entry { get; set; }
+
+    protected override bool IsFound(PoolView view)
+    {
+        _standing = view.Standings.FirstOrDefault(row => row.Entry.Slug == Entry);
+
+        return _standing is not null;
+    }
+
+    private static string Heading(Round round) =>
+        round switch
+        {
+            Round.Bowl => "Bowls",
+            Round.RoundOne => "Playoff round 1",
+            Round.QuarterFinal => "Quarter-finals",
+            Round.SemiFinal => "Semi-finals",
+            Round.Final => "Final",
+            _ => throw new ArgumentOutOfRangeException(nameof(round)),
+        };
+
+    private static string Look(PickState state) =>
+        state switch
+        {
+            PickState.Right => "right",
+            PickState.Wrong or PickState.Out => "wrong",
+            _ => "open",
+        };
+
+    private static string Mark(PickState state) =>
+        state switch
+        {
+            PickState.Right => "✓",
+            PickState.Wrong or PickState.Out => "✗",
+            PickState.Cancelled => "–",
+            _ => "·",
+        };
+
+    private RenderFragment Status(Game game, PickState state) =>
+        state switch
+        {
+            PickState.Right => @<text>right</text>,
+            PickState.Wrong => @<text>wrong, @View!.Slate.Team(View.Progress.Winner(game.Number)!).Name won</text>,
+            PickState.Out => @<text>already out</text>,
+            PickState.Cancelled => @<text>cancelled</text>,
+            _ => @<text>@if (game.Kickoff is { } kickoff) {<Moment At="kickoff" />} else {<text>still to play</text>}</text>,
+        };
+}

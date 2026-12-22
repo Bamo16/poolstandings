@@ -16,6 +16,14 @@
     </ItemGroup>
 
     <ItemGroup>
+        <Content
+            Include="..\..\slates\**"
+            LinkBase="slates"
+            CopyToOutputDirectory="PreserveNewest"
+        />
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\..\src\PoolSite.Web\PoolSite.Web.csproj" />
     </ItemGroup>
 </Project>

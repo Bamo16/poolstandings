@@ -1,0 +1,17 @@
+@using System.Globalization
+<time datetime="@At.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)">@Central</time>
+
+@code {
+    private static readonly TimeZoneInfo CentralTime = TimeZoneInfo.FindSystemTimeZoneById(
+        "America/Chicago"
+    );
+
+    [Parameter]
+    public required DateTimeOffset At { get; set; }
+
+    // The script puts the viewer's own time zone in its place.
+    private string Central =>
+        TimeZoneInfo
+            .ConvertTime(At, CentralTime)
+            .ToString("ddd, MMM d, h:mm tt 'Central'", CultureInfo.InvariantCulture);
+}

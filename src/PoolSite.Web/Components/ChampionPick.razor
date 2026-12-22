@@ -1,0 +1,26 @@
+@if (_state is PickState.Out or PickState.Wrong)
+{
+    <small class="champion out"><s>@_team</s> out</small>
+}
+else
+{
+    <small class="champion">@_team@(_state == PickState.Right ? " ✓" : null)</small>
+}
+
+@code {
+    private string _team = string.Empty;
+    private PickState _state;
+
+    [Parameter]
+    public required PoolView View { get; set; }
+
+    [Parameter]
+    public required Entry Entry { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var final = View.Slate.Games.Last(game => game.Round == Round.Final).Number;
+        _team = View.Slate.Team(Entry.Picks[final]).Name;
+        _state = View.Progress.State(final, Entry.Picks[final]);
+    }
+}

@@ -1,0 +1,100 @@
+// Everything here is an extra: without it the pages still show, with times in Central.
+(() => {
+    const minute = 60_000;
+    let lastTry = Date.now();
+    let quickTries = 0;
+    let timer;
+
+    const pool = () => document.querySelector("[data-pool]")?.dataset.pool;
+    const isStale = () =>
+        Date.now() - Date.parse(document.querySelector("[data-rendered]").dataset.rendered) > minute;
+
+    // Private browsing can refuse storage; then nobody is highlighted.
+    const readMe = () => {
+        try {
+            return localStorage.getItem(`me:${pool()}`);
+        } catch {
+            return null;
+        }
+    };
+    const writeMe = (slug) => {
+        try {
+            if (slug) localStorage.setItem(`me:${pool()}`, slug);
+            else localStorage.removeItem(`me:${pool()}`);
+        } catch {
+            // Nothing to do: the highlight just won't last.
+        }
+    };
+
+    function showTimes() {
+        const format = new Intl.DateTimeFormat(undefined, {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+        });
+        for (const time of document.querySelectorAll("time[datetime]"))
+            time.textContent = format.format(new Date(time.dateTime));
+    }
+
+    function showMe(slug = readMe()) {
+        for (const element of document.querySelectorAll("[data-entry]"))
+            element.classList.toggle("me", element.dataset.entry === slug);
+        for (const button of document.querySelectorAll("[data-me]")) {
+            button.hidden = false;
+            button.setAttribute("aria-pressed", String(button.dataset.me === slug));
+        }
+    }
+
+    async function refresh() {
+        lastTry = Date.now();
+        try {
+            const response = await fetch(location.href);
+            if (response.ok) {
+                const page = new DOMParser().parseFromString(await response.text(), "text/html");
+                const fresh = page.querySelector("main[data-rendered]");
+                if (fresh) {
+                    const open = [...document.querySelectorAll("details[open]")].map((game) => game.id);
+                    document.querySelector("main").replaceWith(fresh);
+                    for (const id of open) document.getElementById(id)?.setAttribute("open", "");
+                    showTimes();
+                    showMe();
+                }
+            }
+        } catch {
+            // Offline: the page keeps what it has and tries again.
+        }
+        schedule();
+    }
+
+    // The cache answers with an old page while it fetches a new one, so an old page is asked for
+    // again soon, a few times; after that, every minute.
+    function schedule() {
+        clearTimeout(timer);
+        const isQuick = isStale() && quickTries < 3;
+        quickTries = isQuick ? quickTries + 1 : 0;
+        timer = setTimeout(
+            () => document.visibilityState === "visible" && refresh(),
+            isQuick ? 4000 : minute,
+        );
+    }
+
+    document.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-me]");
+        if (!button) return;
+        const slug = button.getAttribute("aria-pressed") === "true" ? null : button.dataset.me;
+        writeMe(slug);
+        showMe(slug);
+    });
+
+    showTimes();
+    if (!pool()) return;
+
+    showMe();
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && Date.now() - lastTry >= minute) refresh();
+    });
+    if (isStale()) refresh();
+    else schedule();
+})();

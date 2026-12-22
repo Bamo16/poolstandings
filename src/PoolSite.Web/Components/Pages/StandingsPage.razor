@@ -1,0 +1,49 @@
+@page "/{Group}"
+@page "/{Group}/{Pool}"
+@inherits PoolPage
+
+@if (View is not null)
+{
+    <PageTitle>Standings · @View.Pool.Name</PageTitle>
+    <PoolShell View="View" Tab="PoolShell.PoolTab.Standings">
+        <h1>Standings</h1>
+        <p class="lead">
+            @Played of @View.Slate.Games.Count games played.
+            @if (View.Pool.PaidPlaces > 0)
+            {
+                <span class="key"><span class="place paid">1</span> marks the paid places.</span>
+            }
+        </p>
+        <table class="standings">
+            <thead>
+                <tr>
+                    <th scope="col"><abbr title="Place">#</abbr></th>
+                    <th scope="col">Name <small>and champion pick</small></th>
+                    <th scope="col">Right–wrong</th>
+                    <th scope="col">Behind</th>
+                    <th scope="col">Points</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in View.Standings)
+                {
+                    <tr data-entry="@row.Entry.Slug">
+                        <td><span class="place @(row.Place <= View.Pool.PaidPlaces ? "paid" : null)">@row.Place</span></td>
+                        <th scope="row">
+                            <a href="@($"{View.Path}/entries/{row.Entry.Slug}")">@row.Entry.Name</a>
+                            <ChampionPick View="View" Entry="row.Entry" />
+                        </th>
+                        <td>@row.Right–@row.Wrong</td>
+                        <td>@(row.Behind == 0 ? "–" : row.Behind)</td>
+                        <td class="points">@row.Points</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </PoolShell>
+}
+
+@code {
+    private int Played =>
+        View!.Slate.Games.Count(game => View.Progress.Result(game.Number) is not null);
+}
