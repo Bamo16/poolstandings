@@ -68,8 +68,9 @@ Designed for phones first. `/family` is the group's current pool; every pool als
 - **"This is me"**: tapping it on an entry highlights that entry everywhere on that phone. Kept in the
   browser, so pages stay the same for everyone.
 - **Times** show in the viewer's time zone, and in Central if the script doesn't run.
-- **Staying current**: pages send `Cache-Control: public, s-maxage=30, stale-while-revalidate=86400`
-  and never a cookie, which would stop them being cached. The script reloads the content every minute
+- **Staying current**: pages send `Cache-Control: public, max-age=0, s-maxage=30, stale-while-revalidate=86400`
+  and never a cookie, which would stop them being cached. Vercel keeps `s-maxage` and what follows it to
+  itself, so `max-age=0` is there to tell the browser to ask again. The script reloads the content every minute
   while the page is visible, and at once if the page it got is over a minute old.
 - Pool pages other than the demo send `X-Robots-Tag: noindex`.
 

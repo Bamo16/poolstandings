@@ -118,7 +118,7 @@ public sealed class SiteTests(PostgresServer postgres)
             using var response = await client.GetAsync(path, ct);
             Assert.False(response.Headers.Contains("Set-Cookie"));
             Assert.Equal(
-                "public, s-maxage=30, stale-while-revalidate=86400",
+                "public, max-age=0, s-maxage=30, stale-while-revalidate=86400",
                 response.Headers.CacheControl?.ToString()
             );
             Assert.Equal(!path.StartsWith("/demo"), response.Headers.Contains("X-Robots-Tag"));

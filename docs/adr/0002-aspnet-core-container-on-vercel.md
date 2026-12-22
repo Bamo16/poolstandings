@@ -15,9 +15,13 @@ exists in it; server-rendered pages are light on phones and keep the rules on th
 
 ## Consequences
 
-- Vercel's container runtime is in beta, so proving a deploy comes first in the build. The fallback is
+- Vercel's container runtime is in beta, so proving a deploy came first in the build. The fallback is
   the same container on Azure Container Apps, which has a free monthly allowance but can bill past it.
 - Hobby never bills, but a team that exceeds its allowance is paused, with every site on the account,
   until someone acts on it.
 - An idle instance shuts down after 5 minutes. Public pages are therefore cached by the CDN and served
   stale while they refresh, so most visitors never wait for a cold start.
+- Measured on 2026-12-22: 2.6 seconds for the first page after ten idle minutes, with the container and
+  Neon both asleep; about 0.2 seconds and 10 to 40 ms of CPU for an uncached page after that. A few
+  connections to Vercel dropped or hung before reaching the container, and an unrelated site on Vercel
+  did the same.
