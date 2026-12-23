@@ -41,18 +41,21 @@
     // On the closed card: "You + 14" beside the team you picked, or a line when it isn't playing.
     function showMyPick(game) {
         const mine = game.querySelector(".pickers li.me")?.closest("section");
-        const side = mine && game.querySelector(`[data-side="${mine.dataset.team}"]`);
-        if (side) {
-            const others = mine.querySelectorAll("li").length - 1;
-            const count = side.querySelector(".count");
-            count.textContent = others ? `You + ${others}` : "Only you";
-            count.classList.add("mine");
-        } else if (mine) {
-            const line = game.querySelector(".my-pick");
-            const note = mine.dataset.note ? ` (${mine.dataset.note})` : "";
-            line.textContent = `You picked ${mine.dataset.name}${note}`;
-            line.hidden = false;
+        let isPlaying = false;
+        for (const count of game.querySelectorAll(".count")) {
+            const team = count.closest("[data-side]").dataset.side;
+            const pickers = game.querySelectorAll(`.pickers [data-team="${team}"] li`).length;
+            const isMine = mine?.dataset.team === team;
+            isPlaying ||= isMine;
+            count.classList.toggle("mine", isMine);
+            if (!isMine) count.textContent = `${pickers} picked`;
+            else count.textContent = pickers > 1 ? `You + ${pickers - 1}` : "Only you";
         }
+        const line = game.querySelector(".my-pick");
+        line.hidden = !mine || isPlaying;
+        if (line.hidden) return;
+        const note = mine.dataset.note ? ` (${mine.dataset.note})` : "";
+        line.textContent = `You picked ${mine.dataset.name}${note}`;
     }
 
     function showMe(slug = readMe()) {
@@ -65,11 +68,13 @@
         for (const game of document.querySelectorAll("details.game")) showMyPick(game);
         const hint = document.querySelector("[data-hint]");
         if (hint) hint.hidden = Boolean(slug);
+        // The tab opens your picks, or the list of names until you have chosen yours.
         const mine = document.querySelector("[data-mine]");
-        mine.hidden = !slug;
-        if (!slug) return;
-        mine.href = `${pool()}/entries/${slug}`;
-        mine.toggleAttribute("aria-current", location.pathname.toLowerCase() === mine.pathname);
+        const chooser = `${pool()}/me`;
+        mine.href = slug ? `${pool()}/entries/${slug}` : chooser;
+        if ([mine.pathname, chooser].includes(location.pathname.toLowerCase()))
+            mine.setAttribute("aria-current", "page");
+        else mine.removeAttribute("aria-current");
     }
 
     // Parts as the server sent them. One that hasn't changed stays, so the ticker keeps its place.
@@ -135,6 +140,12 @@
             for (const game of games()) game.open = isOpen;
             return;
         }
+        // A name on the chooser is a link to that entry's picks, which it then goes on to open.
+        const choice = event.target.closest("[data-choose]");
+        if (choice) {
+            writeMe(choice.dataset.choose);
+            return;
+        }
         const button = event.target.closest("[data-me]");
         if (!button) return;
         const slug = button.getAttribute("aria-pressed") === "true" ? null : button.dataset.me;
@@ -148,6 +159,9 @@
 
     showMe();
     showOpenAll();
+    // Chosen on another page: Back can bring this one out of memory as it was before.
+    window.addEventListener("pageshow", (event) => event.persisted && showMe());
+    window.addEventListener("storage", () => showMe());
     document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible" && Date.now() - lastTry >= minute) refresh();
     });

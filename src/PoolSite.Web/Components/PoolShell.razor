@@ -16,10 +16,17 @@
     <div class="wrap">
         <a href="@View.Path" aria-current="@(Tab == PoolTab.Standings ? "page" : null)">Standings</a>
         <a href="@($"{View.Path}/games")" aria-current="@(Tab == PoolTab.Games ? "page" : null)">Games</a>
-        <a data-mine hidden>My picks</a>
+        <a data-mine href="@ChooserPath" aria-current="@(Tab == PoolTab.Mine ? "page" : null)">My picks</a>
     </div>
 </nav>
 <main class="wrap" data-part="main" data-rendered="@Clock.GetUtcNow().ToString("O")">
+    @if (Tab is PoolTab.Standings or PoolTab.Games)
+    {
+        <p class="hint" data-hint hidden>
+            <span>Are you in this pool? See your pick on every game.</span>
+            <a class="button" href="@ChooserPath">Choose your name</a>
+        </p>
+    }
     @ChildContent
     <footer>
         @if (View.Current.FetchedAt is { } fetchedAt)
@@ -53,6 +60,8 @@
 
     private string TitleEnd => View.Pool.Name[TitleStart.Length..];
 
+    private string ChooserPath => $"{View.Path}/me";
+
     private bool IsLive => View.Current.Live.Values.Any(score => score.IsPlaying);
 
     private int Played =>
@@ -62,6 +71,7 @@
     {
         Standings,
         Games,
+        Mine,
     }
 
     protected override void OnInitialized()

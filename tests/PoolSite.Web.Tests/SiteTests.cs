@@ -11,6 +11,7 @@ public sealed class SiteTests(PostgresServer postgres)
         "/pals/bowls",
         "/pals/bowls/games",
         "/pals/bowls/entries/ada",
+        "/pals/bowls/me",
     ];
 
     [Fact]
@@ -129,6 +130,7 @@ public sealed class SiteTests(PostgresServer postgres)
     [InlineData("/nobody")]
     [InlineData("/pals/2019")]
     [InlineData("/pals/bowls/entries/nobody")]
+    [InlineData("/pals/2019/me")]
     public async Task An_unknown_address_is_not_found_and_is_not_cached(string path)
     {
         await using var site = await TestSite.StartAsync(postgres);
@@ -149,6 +151,24 @@ public sealed class SiteTests(PostgresServer postgres)
 
         Assert.Contains(">T1</td>", await site.GetAsync("/pals"));
         Assert.Contains("<dd>T1</dd>", await site.GetAsync("/pals/bowls/entries/omar"));
+    }
+
+    [Fact]
+    public async Task My_picks_leads_from_every_page_to_the_names_and_each_name_to_its_picks()
+    {
+        await using var site = await TestSite.StartAsync(postgres);
+        await site.SavePoolAsync("pals", TestSite.Entry("Omar"), TestSite.Entry("Ada"));
+
+        foreach (var path in PoolPaths)
+            Assert.Contains("data-mine href=\"/pals/bowls/me\"", await site.GetAsync(path));
+
+        var names = await site.GetAsync("/pals/bowls/me");
+        var ada = names.IndexOf("""<a href="/pals/bowls/entries/ada" """, StringComparison.Ordinal);
+        var omar = names.IndexOf(
+            """<a href="/pals/bowls/entries/omar" """,
+            StringComparison.Ordinal
+        );
+        Assert.InRange(ada, 0, omar);
     }
 
     [Fact]

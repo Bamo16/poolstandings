@@ -1,0 +1,17 @@
+@page "/{Group}/{Pool}/me"
+@inherits PoolPage
+
+@if (View is not null)
+{
+    <PageTitle>My picks · @View.Pool.Name</PageTitle>
+    <PoolShell View="View" Tab="PoolShell.PoolTab.Mine">
+        <h1 class="chooser-title">Which one is you?</h1>
+        <p class="lead">Your pick then shows on every game, on this device. You can change it any time.</p>
+        <ul class="chooser">
+            @foreach (var entry in View.Standings.Select(row => row.Entry).OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                <li><a href="@($"{View.Path}/entries/{entry.Slug}")" data-choose="@entry.Slug" data-entry="@entry.Slug">@entry.Name</a></li>
+            }
+        </ul>
+    </PoolShell>
+}

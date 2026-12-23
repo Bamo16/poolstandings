@@ -65,9 +65,11 @@ score ticker, team logos, tabs), as a reference and not a copy. Logos come from 
    already out counts as wrong straight away in how it looks, not in the right-and-wrong count.
 3. **Games**: live with scores, then upcoming, then finished. Opening one shows who picked each side;
    from the quarter-finals on, that includes picks for teams that didn't get there.
-4. **Home** (`/`): what the site is, and a link to `/demo`. It never lists the real groups.
+4. **My picks**: a tab on every page. It opens your entry, or, until you have said which one is you, a list
+   of the names to choose from (`/family/bowls-2026/me`). Standings and Games point to that list until then.
+5. **Home** (`/`): what the site is, and a link to `/demo`. It never lists the real groups.
 
-- **"This is me"**: tapping it on an entry highlights that entry everywhere on that phone, and
+- **"This is me"**: choosing your name, or tapping this on an entry, highlights that entry everywhere on that phone, and
   every game then says which team you picked without being opened. Kept in the
   browser, so pages stay the same for everyone.
 - **Times** show in the viewer's time zone, and in Central if the script doesn't run.

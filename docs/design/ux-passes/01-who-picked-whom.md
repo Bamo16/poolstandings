@@ -72,8 +72,12 @@ that isn't in the game; your own name in the accent colour and heavier.
 
 Added after the commissioner's first look: "who did I pick" is the first question once you see a score.
 The count beside your team reads "You + 14" (or "Only you") on the closed card, and a line says who you picked
-when that team isn't in the game. It adds no control: it uses "This is me", and the standings say how to set
-that until it is set.
+when that team isn't in the game. It uses "This is me".
+
+That button alone was not found: it sat on an entry's page, and the My picks tab stayed hidden until it was
+used. The tab now always shows, and opens a list of names until you have chosen one. The names are links, so
+the list works without the script. A drop-down lost because the arrow keys commit a choice in one while you
+are still moving through it.
 
 ## Decisions for the maintainer
 
