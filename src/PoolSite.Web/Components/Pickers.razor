@@ -1,4 +1,4 @@
-<section class="@(Note is null ? null : "gone")">
+<section class="@(Note is null ? null : "gone")" data-team="@Team.Id" data-name="@Team.Name" data-note="@Note">
     <h3><Logo Team="Team" /> @Team.Name @if (Note is not null) {<small>@Note</small>}</h3>
     @if (Entries.Count == 0)
     {

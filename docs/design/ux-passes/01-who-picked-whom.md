@@ -68,6 +68,13 @@ at a glance that these variants have increased interactivity"
 **Must set.** Team heading with its logo; "Nobody" when empty; "already out" or "didn't get here" for a team
 that isn't in the game; your own name in the accent colour and heavier.
 
+## 4. Your own pick
+
+Added after the commissioner's first look: "who did I pick" is the first question once you see a score.
+The count beside your team reads "You + 14" (or "Only you") on the closed card, and a line says who you picked
+when that team isn't in the game. It adds no control: it uses "This is me", and the standings say how to set
+that until it is set.
+
 ## Decisions for the maintainer
 
 None changed: opening a game still shows who picked each side, as `../../phase-1.md` says.

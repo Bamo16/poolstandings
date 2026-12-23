@@ -38,6 +38,23 @@
             time.textContent = format.format(new Date(time.dateTime));
     }
 
+    // On the closed card: "You + 14" beside the team you picked, or a line when it isn't playing.
+    function showMyPick(game) {
+        const mine = game.querySelector(".pickers li.me")?.closest("section");
+        const side = mine && game.querySelector(`[data-side="${mine.dataset.team}"]`);
+        if (side) {
+            const others = mine.querySelectorAll("li").length - 1;
+            const count = side.querySelector(".count");
+            count.textContent = others ? `You + ${others}` : "Only you";
+            count.classList.add("mine");
+        } else if (mine) {
+            const line = game.querySelector(".my-pick");
+            const note = mine.dataset.note ? ` (${mine.dataset.note})` : "";
+            line.textContent = `You picked ${mine.dataset.name}${note}`;
+            line.hidden = false;
+        }
+    }
+
     function showMe(slug = readMe()) {
         for (const element of document.querySelectorAll("[data-entry]"))
             element.classList.toggle("me", element.dataset.entry === slug);
@@ -45,6 +62,9 @@
             button.hidden = false;
             button.setAttribute("aria-pressed", String(button.dataset.me === slug));
         }
+        for (const game of document.querySelectorAll("details.game")) showMyPick(game);
+        const hint = document.querySelector("[data-hint]");
+        if (hint) hint.hidden = Boolean(slug);
         const mine = document.querySelector("[data-mine]");
         mine.hidden = !slug;
         if (!slug) return;

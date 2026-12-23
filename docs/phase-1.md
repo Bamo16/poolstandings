@@ -67,7 +67,8 @@ score ticker, team logos, tabs), as a reference and not a copy. Logos come from 
    from the quarter-finals on, that includes picks for teams that didn't get there.
 4. **Home** (`/`): what the site is, and a link to `/demo`. It never lists the real groups.
 
-- **"This is me"**: tapping it on an entry highlights that entry everywhere on that phone. Kept in the
+- **"This is me"**: tapping it on an entry highlights that entry everywhere on that phone, and
+  every game then says which team you picked without being opened. Kept in the
   browser, so pages stay the same for everyone.
 - **Times** show in the viewer's time zone, and in Central if the script doesn't run.
 - **Staying current**: pages send `Cache-Control: public, max-age=0, s-maxage=30, stale-while-revalidate=86400`

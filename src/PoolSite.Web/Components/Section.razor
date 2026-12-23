@@ -23,7 +23,7 @@
                     </span>
                     @foreach (var side in (GameSide[])[card.SideA, card.SideB])
                     {
-                        <span class="side @Look(card, side)">
+                        <span class="side @Look(card, side)" data-side="@side.Team?.Id">
                             @if (side.Team is { } team)
                             {
                                 <Logo Team="team" />
@@ -43,6 +43,7 @@
                             }
                         </span>
                     }
+                    <span class="my-pick" hidden></span>
                 </summary>
                 <div class="pickers">
                     @foreach (var side in (GameSide[])[card.SideA, card.SideB])
