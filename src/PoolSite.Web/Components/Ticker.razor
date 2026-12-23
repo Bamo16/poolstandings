@@ -1,0 +1,64 @@
+<div class="ticker" data-part="ticker">
+    <span class="ticker-label">Scores</span>
+    <div class="ticker-view">
+        <div class="ticker-track" style="animation-duration: @(_cards.Count * 5)s">
+            @* The second copy follows the first round, so the loop has no gap. *@
+            @for (var copy = 0; copy < 2; copy++)
+            {
+                <ul aria-hidden="@(copy == 1 ? "true" : null)">
+                    @foreach (var card in _cards)
+                    {
+                        <li>
+                            @if (card.Stage == GameStage.Live)
+                            {
+                                <span class="badge live">Live</span>
+                            }
+                            <span>@Side(card.SideA)</span>
+                            <span>@Side(card.SideB)</span>
+                            <small>
+                                @if (card.Stage == GameStage.Finished)
+                                {
+                                    @(card.Result is { IsCancelled: true } ? "Cancelled" : "Final")
+                                }
+                                else if (card.Live is { Detail: var detail })
+                                {
+                                    @detail
+                                }
+                                else if (card.Game.Kickoff is { } kickoff)
+                                {
+                                    <Moment At="kickoff" />
+                                }
+                            </small>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private const int MostFinished = 8;
+    private const int MostUpcoming = 5;
+
+    private IReadOnlyList<GameCard> _cards = [];
+
+    [Parameter]
+    public required PoolView View { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var stages = GameCard.CreateAll(View).ToLookup(card => card.Stage);
+        _cards =
+        [
+            .. stages[GameStage.Live],
+            .. stages[GameStage.Finished].OrderByDescending(card => card.Game.Kickoff).Take(MostFinished),
+            .. stages[GameStage.Upcoming]
+                .OrderBy(card => card.Game.Kickoff ?? DateTimeOffset.MaxValue)
+                .Take(MostUpcoming),
+        ];
+    }
+
+    private static RenderFragment Side(GameSide side) =>
+        @<text>@side.Name @if (side.Score is { } score) {<b>@score</b>}</text>;
+}

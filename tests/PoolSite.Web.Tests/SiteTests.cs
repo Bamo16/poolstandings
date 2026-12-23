@@ -142,6 +142,16 @@ public sealed class SiteTests(PostgresServer postgres)
     }
 
     [Fact]
+    public async Task Entries_that_are_level_are_marked_as_sharing_their_place()
+    {
+        await using var site = await TestSite.StartAsync(postgres);
+        await site.SavePoolAsync("pals", TestSite.Entry("Ada"), TestSite.Entry("Omar"));
+
+        Assert.Contains(">T1</td>", await site.GetAsync("/pals"));
+        Assert.Contains("<dd>T1</dd>", await site.GetAsync("/pals/bowls/entries/omar"));
+    }
+
+    [Fact]
     public async Task Saving_a_pool_again_replaces_its_entries()
     {
         await using var site = await TestSite.StartAsync(postgres);

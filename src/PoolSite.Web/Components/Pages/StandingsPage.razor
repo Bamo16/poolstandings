@@ -6,44 +6,33 @@
 {
     <PageTitle>Standings · @View.Pool.Name</PageTitle>
     <PoolShell View="View" Tab="PoolShell.PoolTab.Standings">
-        <h1>Standings</h1>
-        <p class="lead">
-            @Played of @View.Slate.Games.Count games played.
-            @if (View.Pool.PaidPlaces > 0)
-            {
-                <span class="key"><span class="place paid">1</span> marks the paid places.</span>
-            }
-        </p>
+        <h1 class="hidden">Standings</h1>
         <table class="standings">
             <thead>
                 <tr>
                     <th scope="col"><abbr title="Place">#</abbr></th>
-                    <th scope="col">Name <small>and champion pick</small></th>
-                    <th scope="col">Right–wrong</th>
-                    <th scope="col">Behind</th>
+                    <th scope="col">Name</th>
                     <th scope="col">Points</th>
+                    <th scope="col"><abbr title="Right and wrong picks">W–L</abbr></th>
+                    <th scope="col">Champion<span class="long"> pick</span></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var row in View.Standings)
                 {
-                    <tr data-entry="@row.Entry.Slug">
-                        <td><span class="place @(row.Place <= View.Pool.PaidPlaces ? "paid" : null)">@row.Place</span></td>
-                        <th scope="row">
-                            <a href="@($"{View.Path}/entries/{row.Entry.Slug}")">@row.Entry.Name</a>
-                            <ChampionPick View="View" Entry="row.Entry" />
-                        </th>
-                        <td>@row.Right–@row.Wrong</td>
-                        <td>@(row.Behind == 0 ? "–" : row.Behind)</td>
-                        <td class="points">@row.Points</td>
+                    <tr class="@(row.Place <= View.Pool.PaidPlaces ? "paid" : null)" data-entry="@row.Entry.Slug">
+                        <td class="place place-@row.Place">@View.PlaceLabel(row)</td>
+                        <th scope="row"><a href="@($"{View.Path}/entries/{row.Entry.Slug}")">@row.Entry.Name</a></th>
+                        <td class="points">@row.Points@if (row.Behind > 0) {<small title="Behind the leader">−@row.Behind</small>}</td>
+                        <td class="record">@row.Right–@row.Wrong</td>
+                        <td><ChampionPick View="View" Entry="row.Entry" /></td>
                     </tr>
                 }
             </tbody>
         </table>
+        @if (View.Pool.PaidPlaces > 0)
+        {
+            <p class="key">Paid places</p>
+        }
     </PoolShell>
-}
-
-@code {
-    private int Played =>
-        View!.Slate.Games.Count(game => View.Progress.Result(game.Number) is not null);
 }

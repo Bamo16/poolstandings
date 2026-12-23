@@ -1,56 +1,66 @@
 @if (Cards.Any())
 {
     <h2>@Title</h2>
-    @foreach (var card in Cards)
-    {
-        <details class="game @card.Stage.ToString().ToLowerInvariant()" id="game-@card.Game.Number">
-            <summary>
-                <span class="when">
-                    @if (card.Live is { Detail: var detail })
-                    {
-                        <strong class="detail">@detail</strong>
-                    }
-                    else if (card.Result is { IsCancelled: true })
-                    {
-                        <strong class="detail">Cancelled</strong>
-                    }
-                    else if (card.Game.Kickoff is { } kickoff)
-                    {
-                        <Moment At="kickoff" />
-                    }
-                    <span>@card.Game.Name · @card.Points points</span>
-                </span>
-                @foreach (var side in (GameSide[])[card.SideA, card.SideB])
-                {
-                    <span class="side @(side.IsWinner ? "winner" : null)">
-                        <span class="team">@side.Name</span>
-                        @if (side.Team is not null)
+    <div class="cards">
+        @foreach (var card in Cards)
+        {
+            <details class="game @card.Stage.ToString().ToLowerInvariant()" id="game-@card.Game.Number">
+                <summary>
+                    <span class="when">
+                        @if (card.Live is { Detail: var detail })
                         {
-                            <span class="count">@side.PickedBy.Count picked</span>
+                            <strong class="detail">@detail</strong>
                         }
-                        @if (side.Score is { } score)
+                        else if (card.Result is { IsCancelled: true })
                         {
-                            <span class="score">@score</span>
+                            <strong class="detail">Cancelled</strong>
                         }
+                        else if (card.Game.Kickoff is { } kickoff)
+                        {
+                            <Moment At="kickoff" />
+                        }
+                        <span>@card.Game.Name · @card.Points pts</span>
                     </span>
-                }
-                <span class="more">Who picked whom</span>
-            </summary>
-            <div class="pickers">
-                @foreach (var side in (GameSide[])[card.SideA, card.SideB])
-                {
-                    if (side.Team is { } team)
+                    @foreach (var side in (GameSide[])[card.SideA, card.SideB])
                     {
-                        <Pickers Title="@team.Name" Entries="side.PickedBy" />
+                        <span class="side @Look(card, side)">
+                            @if (side.Team is { } team)
+                            {
+                                <Logo Team="team" />
+                                @if (team.Seed is { } seed)
+                                {
+                                    <span class="seed">@seed</span>
+                                }
+                            }
+                            <span class="team">@side.Name</span>
+                            @if (side.Team is not null)
+                            {
+                                <span class="count">@side.PickedBy.Count picked</span>
+                            }
+                            @if (side.Score is { } score)
+                            {
+                                <span class="score">@score</span>
+                            }
+                        </span>
                     }
-                }
-                @foreach (var other in card.OtherPicks)
-                {
-                    <Pickers Title="@other.Team.Name" Entries="other.PickedBy" Note="@Note(card, other)" />
-                }
-            </div>
-        </details>
-    }
+                    <span class="more">Who picked whom</span>
+                </summary>
+                <div class="pickers">
+                    @foreach (var side in (GameSide[])[card.SideA, card.SideB])
+                    {
+                        if (side.Team is { } team)
+                        {
+                            <Pickers Title="@team.Name" Entries="side.PickedBy" />
+                        }
+                    }
+                    @foreach (var other in card.OtherPicks)
+                    {
+                        <Pickers Title="@other.Team.Name" Entries="other.PickedBy" Note="@Note(card, other)" />
+                    }
+                </div>
+            </details>
+        }
+    </div>
 }
 
 @code {
@@ -59,6 +69,11 @@
 
     [Parameter]
     public required IEnumerable<GameCard> Cards { get; set; }
+
+    private static string? Look(GameCard card, GameSide side) =>
+        side.IsWinner ? "winner"
+        : card.Result is { IsCancelled: false } ? "loser"
+        : null;
 
     private static string? Note(GameCard card, TeamPicks other) =>
         other.State == PickState.Open ? null

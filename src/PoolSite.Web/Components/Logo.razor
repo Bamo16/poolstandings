@@ -1,0 +1,13 @@
+@* ESPN's CDN shrinks the image; "no-referrer" keeps the pool's address to ourselves. *@
+<picture class="logo">
+    <source media="(prefers-color-scheme: dark)" srcset="@Url("500-dark")" />
+    <img src="@Url("500")" width="24" height="24" alt="" loading="lazy" referrerpolicy="no-referrer" />
+</picture>
+
+@code {
+    [Parameter]
+    public required Team Team { get; set; }
+
+    private string Url(string variant) =>
+        $"https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/{variant}/{Team.EspnTeamId}.png&w=56&h=56";
+}

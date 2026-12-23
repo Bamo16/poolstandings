@@ -45,6 +45,24 @@
             button.hidden = false;
             button.setAttribute("aria-pressed", String(button.dataset.me === slug));
         }
+        const mine = document.querySelector("[data-mine]");
+        mine.hidden = !slug;
+        if (!slug) return;
+        mine.href = `${pool()}/entries/${slug}`;
+        mine.toggleAttribute("aria-current", location.pathname.toLowerCase() === mine.pathname);
+    }
+
+    // Parts as the server sent them. One that hasn't changed stays, so the ticker keeps its place.
+    const sent = new Map();
+    const parts = (page) => page.querySelectorAll("[data-part]");
+    const remember = (part) => sent.set(part.dataset.part, part.outerHTML);
+    function replaceParts(page) {
+        for (const part of parts(page)) {
+            const name = part.dataset.part;
+            if (part.outerHTML === sent.get(name)) continue;
+            remember(part);
+            document.querySelector(`[data-part="${name}"]`)?.replaceWith(part);
+        }
     }
 
     async function refresh() {
@@ -56,7 +74,7 @@
                 const fresh = page.querySelector("main[data-rendered]");
                 if (fresh) {
                     const open = [...document.querySelectorAll("details[open]")].map((game) => game.id);
-                    document.querySelector("main").replaceWith(fresh);
+                    replaceParts(page);
                     for (const id of open) document.getElementById(id)?.setAttribute("open", "");
                     showTimes();
                     showMe();
@@ -88,6 +106,7 @@
         showMe(slug);
     });
 
+    parts(document).forEach(remember);
     showTimes();
     if (!pool()) return;
 

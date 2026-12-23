@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <base href="/" />
+    @* Here rather than in site.css, so the preload and the font share one fingerprinted address. *@
+    @foreach (var font in (string[])["barlow-400", "barlow-600", "barlow-condensed-800"])
+    {
+        <link rel="preload" href="@Assets[$"fonts/{font}.woff2"]" as="font" type="font/woff2" crossorigin />
+    }
+    <style>@((MarkupString)string.Concat(Fonts.Select(FontFace)))</style>
     <link rel="stylesheet" href="@Assets["site.css"]" />
     <link rel="icon" href="@Assets["favicon.svg"]" type="image/svg+xml" />
     <script src="@Assets["site.js"]" defer></script>
@@ -18,3 +24,18 @@
     </Router>
 </body>
 </html>
+
+@code {
+    private static readonly (string Family, string File, int Weight)[] Fonts =
+    [
+        ("Barlow", "barlow", 400),
+        ("Barlow", "barlow", 600),
+        ("Barlow Condensed", "barlow-condensed", 600),
+        ("Barlow Condensed", "barlow-condensed", 800),
+        ("Barlow Condensed", "barlow-condensed", 900),
+        ("DM Mono", "dm-mono", 500),
+    ];
+
+    private string FontFace((string Family, string File, int Weight) font) =>
+        $$"""@font-face { font-family: "{{font.Family}}"; font-weight: {{font.Weight}}; font-display: swap; src: url("{{Assets[$"fonts/{font.File}-{font.Weight}.woff2"]}}") format("woff2"); }""";
+}

@@ -19,6 +19,12 @@ public sealed record PoolView(StoredPool Stored, CurrentSlate Current)
     public IReadOnlyList<Standing> Standings { get; } =
         Core.Pools.Standings.Calculate(Stored.Pool, Current.Progress);
 
+    /// <summary>The place as a scoreboard writes it: <c>1</c>, or <c>T2</c> when it is shared.</summary>
+    public string PlaceLabel(Standing standing) =>
+        Standings.Count(other => other.Place == standing.Place) > 1
+            ? $"T{standing.Place}"
+            : $"{standing.Place}";
+
     /// <summary>The team, or every team it could still be when only two are left, or the game that decides it.</summary>
     public string SideName(Side side) =>
         Progress.TeamOn(side) is { Name: var name } ? name

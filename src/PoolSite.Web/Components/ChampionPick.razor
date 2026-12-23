@@ -1,14 +1,19 @@
-@if (_state is PickState.Out or PickState.Wrong)
-{
-    <small class="champion out"><s>@_team</s> out</small>
-}
-else
-{
-    <small class="champion">@_team@(_state == PickState.Right ? " ✓" : null)</small>
-}
+<span class="champion @(IsOut ? "out" : null)">
+    <Logo Team="_team" />
+    <span class="long">@_team.Name</span>
+    <abbr class="short" title="@_team.Name">@_team.ShortName</abbr>
+    @if (IsOut)
+    {
+        <span class="badge wrong">Out</span>
+    }
+    else
+    {
+        <span class="badge right">@(_state == PickState.Right ? "Won" : "Alive")</span>
+    }
+</span>
 
 @code {
-    private string _team = string.Empty;
+    private Team _team = null!;
     private PickState _state;
 
     [Parameter]
@@ -17,10 +22,12 @@ else
     [Parameter]
     public required Entry Entry { get; set; }
 
+    private bool IsOut => _state is PickState.Out or PickState.Wrong;
+
     protected override void OnParametersSet()
     {
         var final = View.Slate.Games.Last(game => game.Round == Round.Final).Number;
-        _team = View.Slate.Team(Entry.Picks[final]).Name;
+        _team = View.Slate.Team(Entry.Picks[final]);
         _state = View.Progress.State(final, Entry.Picks[final]);
     }
 }

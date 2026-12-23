@@ -10,14 +10,15 @@
             <button type="button" class="me-button" data-me="@_standing.Entry.Slug" aria-pressed="false" hidden>This is me</button>
         </div>
         <dl class="summary">
-            <div><dt>Place</dt><dd>@_standing.Place.Ordinalize()</dd></div>
-            <div><dt>Points</dt><dd>@_standing.Points</dd></div>
+            <div><dt>Place</dt><dd>@View.PlaceLabel(_standing)</dd></div>
+            <div class="gold"><dt>Points</dt><dd>@_standing.Points</dd></div>
+            <div class="right"><dt>Right</dt><dd>@_standing.Right</dd></div>
+            <div class="wrong"><dt>Wrong</dt><dd>@_standing.Wrong</dd></div>
             <div><dt>Behind</dt><dd>@(_standing.Behind == 0 ? "–" : _standing.Behind)</dd></div>
-            <div><dt>Right–wrong</dt><dd>@_standing.Right–@_standing.Wrong</dd></div>
         </dl>
         @foreach (var round in View.Slate.Games.GroupBy(game => game.Round))
         {
-            <h2>@Heading(round.Key)</h2>
+            <h2 class="band">@Heading(round.Key)</h2>
             <ul class="picks">
                 @foreach (var game in round)
                 {
@@ -25,11 +26,15 @@
                     var state = View.Progress.State(game.Number, teamId);
                     var points = View.Pool.Points[game.Number];
                     <li class="@Look(state)">
-                        <span class="mark" aria-hidden="true">@Mark(state)</span>
+                        <Logo Team="View.Slate.Team(teamId)" />
                         <span class="pick">
                             <strong>@View.Slate.Team(teamId).Name</strong>
                             <small>@game.Name · @Status(game, state)</small>
                         </span>
+                        @if (Badge(state) is { } badge)
+                        {
+                            <span class="badge @Look(state)">@badge</span>
+                        }
                         <span class="points">@(state == PickState.Right ? $"+{points}" : points)</span>
                     </li>
                 }
@@ -70,20 +75,19 @@
             _ => "open",
         };
 
-    private static string Mark(PickState state) =>
+    private static string? Badge(PickState state) =>
         state switch
         {
-            PickState.Right => "✓",
-            PickState.Wrong or PickState.Out => "✗",
-            PickState.Cancelled => "–",
-            _ => "·",
+            PickState.Right => "Right",
+            PickState.Wrong => "Wrong",
+            PickState.Out => "Out",
+            _ => null,
         };
 
     private RenderFragment Status(Game game, PickState state) =>
         state switch
         {
-            PickState.Right => @<text>right</text>,
-            PickState.Wrong => @<text>wrong, @View!.Slate.Team(View.Progress.Winner(game.Number)!).Name won</text>,
+            PickState.Wrong => @<text>@View!.Slate.Team(View.Progress.Winner(game.Number)!).Name won</text>,
             PickState.Out => @<text>already out</text>,
             PickState.Cancelled => @<text>cancelled</text>,
             _ => @<text>@if (game.Kickoff is { } kickoff) {<Moment At="kickoff" />} else {<text>still to play</text>}</text>,

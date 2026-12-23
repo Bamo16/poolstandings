@@ -54,11 +54,13 @@ returns every game (67 KB compressed). Match on the event id.
 
 ## Pages
 
-Designed for phones first. `/family` is the group's current pool; every pool also has its own address,
+Designed for phones first. The look follows the maintainer's 2026 bracket tracker (condensed headings, a
+score ticker, team logos, tabs), as a reference and not a copy. Logos come from ESPN's image server. `/family` is the group's current pool; every pool also has its own address,
 `/family/bowls-2026`, where the pages below live.
 
 1. **Standings**, which open first: place, name, points, points behind the leader, right and wrong, and
-   champion pick, marked once that team is out. The paid places are highlighted, without amounts.
+   champion pick, marked once that team is out. The paid places are highlighted, without amounts. A
+   shared place reads `T2`.
 2. **An entry**: all 35 picks marked right, wrong or still to play, with points. A pick whose team is
    already out counts as wrong straight away in how it looks, not in the right-and-wrong count.
 3. **Games**: live with scores, then upcoming, then finished. Opening one shows who picked each side;

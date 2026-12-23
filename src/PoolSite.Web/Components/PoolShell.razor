@@ -1,16 +1,25 @@
 @inject TimeProvider Clock
 
-<header class="top" data-pool="@View.Path">
+<header class="masthead" data-pool="@View.Path">
     <div class="wrap">
-        <p class="group">@View.Stored.GroupName</p>
-        <p class="pool">@View.Pool.Name</p>
-        <nav>
-            <a href="@View.Path" aria-current="@(Tab == PoolTab.Standings ? "page" : null)">Standings</a>
-            <a href="@($"{View.Path}/games")" aria-current="@(Tab == PoolTab.Games ? "page" : null)">Games</a>
-        </nav>
+        <div>
+            <p class="group">@View.Stored.GroupName</p>
+            <p class="title">@TitleStart<span>@TitleEnd</span></p>
+        </div>
+        <p class="badge status @(IsLive ? "live" : "right")" data-part="status">
+            @(IsLive ? "Live now" : $"{Played} of {View.Slate.Games.Count} played")
+        </p>
     </div>
 </header>
-<main class="wrap" data-rendered="@Clock.GetUtcNow().ToString("O")">
+<Ticker View="View" />
+<nav class="tabs">
+    <div class="wrap">
+        <a href="@View.Path" aria-current="@(Tab == PoolTab.Standings ? "page" : null)">Standings</a>
+        <a href="@($"{View.Path}/games")" aria-current="@(Tab == PoolTab.Games ? "page" : null)">Games</a>
+        <a data-mine hidden>My picks</a>
+    </div>
+</nav>
+<main class="wrap" data-part="main" data-rendered="@Clock.GetUtcNow().ToString("O")">
     @ChildContent
     <footer>
         @if (View.Current.FetchedAt is { } fetchedAt)
@@ -38,6 +47,16 @@
 
     [CascadingParameter]
     public required HttpContext Http { get; set; }
+
+    // The name's last word takes the accent colour.
+    private string TitleStart => View.Pool.Name[..(View.Pool.Name.LastIndexOf(' ') + 1)];
+
+    private string TitleEnd => View.Pool.Name[TitleStart.Length..];
+
+    private bool IsLive => View.Current.Live.Values.Any(score => score.IsPlaying);
+
+    private int Played =>
+        View.Slate.Games.Count(game => View.Progress.Result(game.Number) is not null);
 
     public enum PoolTab
     {
