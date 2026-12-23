@@ -43,19 +43,18 @@
                             }
                         </span>
                     }
-                    <span class="more">Who picked whom</span>
                 </summary>
                 <div class="pickers">
                     @foreach (var side in (GameSide[])[card.SideA, card.SideB])
                     {
                         if (side.Team is { } team)
                         {
-                            <Pickers Title="@team.Name" Entries="side.PickedBy" />
+                            <Pickers Team="team" Entries="side.PickedBy" />
                         }
                     }
                     @foreach (var other in card.OtherPicks)
                     {
-                        <Pickers Title="@other.Team.Name" Entries="other.PickedBy" Note="@Note(card, other)" />
+                        <Pickers Team="other.Team" Entries="other.PickedBy" Note="@Note(card, other)" />
                     }
                 </div>
             </details>

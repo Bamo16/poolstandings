@@ -1,20 +1,23 @@
 <section class="@(Note is null ? null : "gone")">
-    <h3>@Title @if (Note is not null) {<small>@Note</small>}</h3>
-    <p>
-        @if (Entries.Count == 0)
-        {
-            <span class="nobody">Nobody</span>
-        }
-        @foreach (var entry in Entries)
-        {
-            <span class="picker" data-entry="@entry.Slug">@entry.Name</span>
-        }
-    </p>
+    <h3><Logo Team="Team" /> @Team.Name @if (Note is not null) {<small>@Note</small>}</h3>
+    @if (Entries.Count == 0)
+    {
+        <p class="nobody">Nobody</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var entry in Entries)
+            {
+                <li data-entry="@entry.Slug">@entry.Name</li>
+            }
+        </ul>
+    }
 </section>
 
 @code {
     [Parameter]
-    public required string Title { get; set; }
+    public required Team Team { get; set; }
 
     [Parameter]
     public required IReadOnlyList<Entry> Entries { get; set; }

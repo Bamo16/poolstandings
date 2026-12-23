@@ -65,6 +65,14 @@
         }
     }
 
+    const games = () => [...document.querySelectorAll("details.game")];
+    function showOpenAll() {
+        const button = document.querySelector("[data-open-all]");
+        if (!button) return;
+        button.hidden = false;
+        button.textContent = games().every((game) => game.open) ? "Hide all picks" : "Show all picks";
+    }
+
     async function refresh() {
         lastTry = Date.now();
         try {
@@ -78,6 +86,7 @@
                     for (const id of open) document.getElementById(id)?.setAttribute("open", "");
                     showTimes();
                     showMe();
+                    showOpenAll();
                 }
             }
         } catch {
@@ -98,7 +107,14 @@
         );
     }
 
+    // Toggle events don't bubble, so they are caught on the way down.
+    document.addEventListener("toggle", showOpenAll, true);
     document.addEventListener("click", (event) => {
+        if (event.target.closest("[data-open-all]")) {
+            const isOpen = !games().every((game) => game.open);
+            for (const game of games()) game.open = isOpen;
+            return;
+        }
         const button = event.target.closest("[data-me]");
         if (!button) return;
         const slug = button.getAttribute("aria-pressed") === "true" ? null : button.dataset.me;
@@ -111,6 +127,7 @@
     if (!pool()) return;
 
     showMe();
+    showOpenAll();
     document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible" && Date.now() - lastTry >= minute) refresh();
     });
