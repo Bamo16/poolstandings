@@ -88,9 +88,11 @@
     private RenderFragment Status(Game game, PickState state) =>
         state switch
         {
-            PickState.Wrong => @<text>@View!.Slate.Team(View.Progress.Winner(game.Number)!).Name won</text>,
+            PickState.Wrong =>
+                @<text>@View!.Slate.Team(View.Progress.Winner(game.Number)!).Name won</text>,
             PickState.Out => @<text>already out</text>,
             PickState.Cancelled => @<text>cancelled</text>,
-            _ => @<text>@if (game.Kickoff is { } kickoff) {<Moment At="kickoff" />} else {<text>still to play</text>}</text>,
+            _ =>
+                @<text>@if (game.Kickoff is { } kickoff) {<Moment At="kickoff" />} else {<text>still to play</text>}</text>,
         };
 }

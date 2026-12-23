@@ -52,7 +52,9 @@
         _cards =
         [
             .. stages[GameStage.Live],
-            .. stages[GameStage.Finished].OrderByDescending(card => card.Game.Kickoff).Take(MostFinished),
+            .. stages[GameStage.Finished]
+                .OrderByDescending(card => card.Game.Kickoff)
+                .Take(MostFinished),
             .. stages[GameStage.Upcoming]
                 .OrderBy(card => card.Game.Kickoff ?? DateTimeOffset.MaxValue)
                 .Take(MostUpcoming),
