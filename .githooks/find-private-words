@@ -1,0 +1,14 @@
+#!/bin/sh
+# Prints the lines of its input that hold a word from the file named by $1.
+# Exits 0 when there are some, 1 when there are none, and above 1 when it could not check.
+# It uses git grep, because the grep in Git for Windows crashes when -i meets a list of words.
+
+dir=$(mktemp -d) || exit 2
+trap 'rm -rf "$dir"' EXIT
+cat > "$dir/text" || exit 2
+cp "$1" "$dir/words" || exit 2
+cd "$dir" || exit 2
+
+# A hook runs with these set to the repo being committed to.
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
+git grep --no-index -h -n -i -w -F -f words -- text

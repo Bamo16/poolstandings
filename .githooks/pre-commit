@@ -9,25 +9,25 @@ sh .githooks/check-private-words "$words" || exit 1
 
 failed=0
 
-files=$(git ls-files | grep -iE '\.(xlsx|xlsm|xlsb|xls|ods|pdf|eml|msg)$|(^|/)\.env($|\.)|\.env$')
-if [ -n "$files" ]; then
-    echo "Refused: spreadsheets, documents and .env files never go in this repo:" >&2
-    echo "$files" >&2
+# $1 is how the search ended: 1 means it found nothing, and above 1 that it broke, which refuses too.
+report() {
+    [ "$1" -eq 1 ] && return
     failed=1
-fi
+    if [ "$1" -eq 0 ]; then
+        echo "Refused: $2" >&2
+        echo "$3" >&2
+    else
+        echo "Refused: the check for this did not run (exit $1): $2" >&2
+    fi
+}
 
-names=$(git ls-files | grep -iwF -f "$words")
-if [ -n "$names" ]; then
-    echo "Refused: a file name holds a private word:" >&2
-    echo "$names" >&2
-    failed=1
-fi
+files=$(git ls-files | grep -iE '\.(xlsx|xlsm|xlsb|xls|ods|pdf|eml|msg)$|(^|/)\.env($|\.)|\.env$')
+report $? "spreadsheets, documents and .env files never go in this repo:" "$files"
+
+names=$(git ls-files | sh .githooks/find-private-words "$words")
+report $? "a file name holds a private word:" "$names"
 
 found=$(git grep --cached -n -I -i -w -F -f "$words")
-if [ -n "$found" ]; then
-    echo "Refused: private words in:" >&2
-    echo "$found" >&2
-    failed=1
-fi
+report $? "private words in:" "$found"
 
 exit $failed

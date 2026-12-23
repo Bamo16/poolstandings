@@ -5,7 +5,11 @@ words=$(mktemp) || exit 1
 trap 'rm -f "$words"' EXIT
 sh .githooks/check-private-words "$words" || exit 1
 
-if grep -n -i -w -F -f "$words" "$1" >&2; then
-    echo "Refused: a private word in the commit message." >&2
-    exit 1
-fi
+sh .githooks/find-private-words "$words" < "$1" >&2
+case $? in
+    0) echo "Refused: a private word in the commit message." >&2 ;;
+    1) exit 0 ;; # none
+    *) echo "Refused: the commit message could not be checked." >&2 ;;
+esac
+
+exit 1
