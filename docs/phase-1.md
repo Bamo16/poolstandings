@@ -61,7 +61,8 @@ score ticker, team logos, tabs), as a reference and not a copy. Logos come from 
 1. **Standings**, which open first: place, name, points, points behind the leader, right and wrong, and
    champion pick, marked once that team is out. The paid places are highlighted, without amounts. A
    shared place reads `T2`.
-2. **An entry**: all 35 picks marked right, wrong or still to play, with points. A pick whose team is
+2. **An entry**: its place, points, points behind, potential points, right and wrong, then all 35 picks
+   marked right, wrong or still to play, with points. A pick whose team is
    already out counts as wrong straight away in how it looks, not in the right-and-wrong count.
 3. **Games**: live with scores, then upcoming, then finished. Opening one shows who picked each side;
    from the quarter-finals on, that includes picks for teams that didn't get there.

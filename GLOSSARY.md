@@ -59,6 +59,10 @@ What an entry has earned from finished games. A right pick earns that game's poi
 wrong one earns nothing.
 _Avoid_: score (that is what a team makes in a game)
 
+**Potential points**:
+The most points an entry can still finish with: what it has, plus every pick that can still come right.
+_Avoid_: maximum, points left
+
 **Tiebreaker**:
 A rule a pool uses, in a fixed order, to separate entries level on points.
 

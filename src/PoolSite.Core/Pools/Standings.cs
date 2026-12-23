@@ -20,7 +20,7 @@ public static class Standings
             .ToList();
 
         List<Standing> standings = [];
-        foreach (var (index, (entry, key, right, wrong)) in scored.Index())
+        foreach (var (index, (entry, key, right, wrong, open)) in scored.Index())
         {
             var isShared = index > 0 && KeyComparer.Compare(key, scored[index - 1].Key) == 0;
             standings.Add(
@@ -30,7 +30,8 @@ public static class Standings
                     key[0],
                     scored[0].Key[0] - key[0],
                     right,
-                    wrong
+                    wrong,
+                    key[0] + open
                 )
             );
         }
@@ -38,7 +39,7 @@ public static class Standings
         return standings;
     }
 
-    private static (Entry Entry, int[] Key, int Right, int Wrong) Score(
+    private static (Entry Entry, int[] Key, int Right, int Wrong, int Open) Score(
         Entry entry,
         Pool pool,
         SlateProgress progress
@@ -60,7 +61,8 @@ public static class Standings
                 .. pool.Tiebreakers.SelectMany(tiebreaker => Values(tiebreaker, right, progress)),
             ],
             right.Count,
-            states.Values.Count(state => state == PickState.Wrong)
+            states.Values.Count(state => state == PickState.Wrong),
+            states.Where(pick => pick.Value == PickState.Open).Sum(pick => pool.Points[pick.Key])
         );
     }
 
@@ -92,4 +94,13 @@ public static class Standings
 
 /// <summary>Where one entry stands.</summary>
 /// <param name="Behind">Points behind the leader.</param>
-public sealed record Standing(Entry Entry, int Place, int Points, int Behind, int Right, int Wrong);
+/// <param name="Potential">The points if every pick that can still come right does.</param>
+public sealed record Standing(
+    Entry Entry,
+    int Place,
+    int Points,
+    int Behind,
+    int Right,
+    int Wrong,
+    int Potential
+);

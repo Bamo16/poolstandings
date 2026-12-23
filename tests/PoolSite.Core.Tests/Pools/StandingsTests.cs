@@ -124,6 +124,20 @@ public sealed class StandingsTests
     }
 
     [Fact]
+    public void Potential_points_leave_out_picks_that_are_wrong_cancelled_or_of_a_team_already_out()
+    {
+        // Notre Dame loses game 30, and the picks of it in games 34 and 35 go with it.
+        var picks = Season.Picks();
+        picks[34] = picks[35] = picks[30];
+        var progress = Season.Played(Season.Picks(sideB: 30), through: 30, cancelled: 1);
+
+        var standing = Assert.Single(Calculate(progress, Season.Entry("Ann", picks)));
+
+        Assert.Equal(1000 - 10 - 45 - 65 - 80, standing.Potential);
+        Assert.Equal(standing.Potential - 45 - 45 - 65, standing.Points);
+    }
+
+    [Fact]
     public void Nothing_played_puts_everyone_level_in_first()
     {
         Assert.Equal(

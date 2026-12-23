@@ -12,9 +12,10 @@
         <dl class="summary">
             <div><dt>Place</dt><dd>@View.PlaceLabel(_standing)</dd></div>
             <div class="gold"><dt>Points</dt><dd>@_standing.Points</dd></div>
+            <div><dt>Behind</dt><dd>@(_standing.Behind == 0 ? "–" : _standing.Behind)</dd></div>
+            <div><dt title="The most points this entry can still finish with">Potential</dt><dd>@_standing.Potential</dd></div>
             <div class="right"><dt>Right</dt><dd>@_standing.Right</dd></div>
             <div class="wrong"><dt>Wrong</dt><dd>@_standing.Wrong</dd></div>
-            <div><dt>Behind</dt><dd>@(_standing.Behind == 0 ? "–" : _standing.Behind)</dd></div>
         </dl>
         @foreach (var round in View.Slate.Games.GroupBy(game => game.Round))
         {

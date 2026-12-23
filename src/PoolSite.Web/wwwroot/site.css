@@ -568,8 +568,8 @@ footer {
 }
 
 .summary {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
     justify-content: space-between;
     gap: 0.75rem 1.25rem;
     margin: 0 0 1.25rem;
@@ -577,6 +577,12 @@ footer {
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--surface);
+}
+
+@media (min-width: 43.75rem) {
+    .summary {
+        grid-template-columns: repeat(6, auto);
+    }
 }
 
 .summary div {
