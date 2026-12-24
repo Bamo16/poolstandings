@@ -25,6 +25,7 @@ internal static class WorkbookEntries
         var checker = new EntryChecker(slate.Slate);
         var first = XLHelper.GetColumnNumberFromLetter(layout.FirstColumn);
         var last = XLHelper.GetColumnNumberFromLetter(layout.LastColumn);
+        var unused = layout.Renames.Keys.ToHashSet();
         for (var column = first; column <= last; column++)
         {
             // Unused blocks hold a 0 or an error where the name goes.
@@ -34,8 +35,15 @@ internal static class WorkbookEntries
             if (string.IsNullOrWhiteSpace(name.GetText()))
                 continue;
 
-            checker.Add(name.GetText().Trim(), gameNumber => Pick(gameNumber, column));
+            var written = name.GetText().Trim();
+            unused.Remove(written);
+            checker.Add(layout.Renames.GetValueOrDefault(written, written), gameNumber =>
+                Pick(gameNumber, column)
+            );
         }
+
+        foreach (var name in unused)
+            checker.AddProblem($"{name}: no entry to rename");
 
         return checker;
 
@@ -59,4 +67,9 @@ internal sealed record WorkbookLayout(
     string LastColumn,
     int NameRow,
     int FirstPickRow
-);
+)
+{
+    /// <summary>The name to show, by the name the workbook has.</summary>
+    public IReadOnlyDictionary<string, string> Renames { get; init; } =
+        new Dictionary<string, string>();
+}

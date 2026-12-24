@@ -55,10 +55,16 @@ public sealed class ImportSettings : DatabaseSettings
     [DefaultValue(8)]
     public int FirstPickRow { get; init; }
 
+    [CommandOption("--rename <OLD=NEW>")]
+    [Description("Shows a workbook name as another one. Can be given more than once.")]
+    public string[] Renames { get; init; } = [];
+
     public override ValidationResult Validate() =>
-        IsCsv || (Sheet is not null && Columns?.Split(':') is [_, _])
-            ? ValidationResult.Success()
-            : ValidationResult.Error("A workbook needs --sheet and --columns FIRST:LAST");
+        !IsCsv && (Sheet is null || Columns?.Split(':') is not [_, _])
+            ? ValidationResult.Error("A workbook needs --sheet and --columns FIRST:LAST")
+        : Renames.Any(rename => rename.Split('=') is not [{ Length: > 0 }, { Length: > 0 }])
+            ? ValidationResult.Error("--rename takes OLD=NEW")
+        : ValidationResult.Success();
 
     internal bool IsCsv =>
         Path.GetExtension(File).Equals(".csv", StringComparison.OrdinalIgnoreCase);
@@ -80,7 +86,12 @@ internal sealed class ImportCommand : DatabaseCommand<ImportSettings>
             { Sheet: { } sheet, Columns: { } columns }
                 when columns.Split(':') is [var first, var last] => WorkbookEntries.Read(
                 settings.File,
-                new(sheet, first, last, settings.NameRow, settings.FirstPickRow),
+                new(sheet, first, last, settings.NameRow, settings.FirstPickRow)
+                {
+                    Renames = settings
+                        .Renames.Select(rename => rename.Split('='))
+                        .ToDictionary(rename => rename[0], rename => rename[1]),
+                },
                 slate
             ),
             _ => throw new InvalidOperationException("Validate lets no other settings through"),

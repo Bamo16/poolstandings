@@ -16,6 +16,8 @@ internal sealed partial class EntryChecker(Slate slate)
     /// <summary>Empty when every entry is complete and possible.</summary>
     public IReadOnlyList<string> Problems => _problems;
 
+    public void AddProblem(string problem) => _problems.Add(problem);
+
     /// <param name="findTeam">Gives the picked team's id and what the file wrote; a null id is unknown.</param>
     public void Add(string name, Func<int, (string? TeamId, string Written)> findTeam)
     {

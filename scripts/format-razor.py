@@ -13,7 +13,14 @@ failed = False
 for f in sorted((repo / "src/PoolSite.Web/Components").rglob("*.razor")):
     text = f.read_text(encoding="utf-8")
     m = re.search(r"^@code \{\n(.*)^\}\n?\Z", text, re.DOTALL | re.MULTILINE)
-    if not m:
+    if not m or text.count("@code") != 1:
+        if "@code" in text:
+            print(
+                "FAILED",
+                f.name,
+                "needs one @code block, last in the file, with its braces unindented",
+            )
+            failed = True
         continue
     # Markup inside C# isn't C#, so a name of the same length stands in for it.
     held = []

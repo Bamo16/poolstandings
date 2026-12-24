@@ -87,6 +87,23 @@ public sealed class WorkbookEntriesTests : IDisposable
     }
 
     [Fact]
+    public void An_entry_can_be_renamed_and_a_rename_of_nobody_is_reported()
+    {
+        Write("C", "Ada", FirstSides());
+        Write("H", "Milo", FirstSides());
+        var layout = Layout with
+        {
+            Renames = new Dictionary<string, string> { ["Ada"] = "Adele", ["Zed"] = "Zoe" },
+        };
+
+        var entries = WorkbookEntries.Read(_sheet, layout, Bowls);
+
+        Assert.Equal(["adele", "milo"], entries.Entries.Select(entry => entry.Slug));
+        Assert.Equal("Adele", entries.Entries[0].Name);
+        Assert.Equal(["Zed: no entry to rename"], entries.Problems);
+    }
+
+    [Fact]
     public void The_demo_file_holds_12_complete_entries()
     {
         var demo = CsvEntries.Read(
